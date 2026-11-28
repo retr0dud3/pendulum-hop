@@ -104,9 +104,12 @@
     startAnchor.hooked = true;
   }
 
+  let suppressRelease = false; // το tap που ξεκινάει το run δεν κάνει και release
+
   function startRun() {
     resetRun();
     G.state = "play";
+    suppressRelease = true;
     AudioSys.startMusic(0);
     AudioSys.click();
     G.popups.push(Entities.popup(player.x, player.y - 70, "ΑΦΗΣΕ ΓΙΑ ΕΚΤΟΞΕΥΣΗ!", [160, 230, 255], 22));
@@ -377,6 +380,7 @@
     else if (G.state === "play") { holding = true; G.holding = true; tryAttach(); }
   });
   function releasePointer() {
+    if (suppressRelease) { suppressRelease = false; holding = false; G.holding = false; return; }
     if (G.state === "play" && player && player.attached) doRelease();
     holding = false; G.holding = false;
   }

@@ -1,0 +1,17 @@
+{
+  "appId": "com.pendulumhop.game",
+  "appName": "Pendulum Hop",
+  "webDir": "www",
+  "backgroundColor": "#0b1026",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": true
+    }
+  }
+}

@@ -1,67 +1,72 @@
 /* ============================================================
-   Pendulum Hop — firebase-rank.js
-   Global Top 10 leaderboard με Firebase Realtime Database.
-   Αν λείπουν τα keys ή δεν υπάρχει σύνδεση → αυτόματο fallback
-   σε τοπικό Top 10 στο localStorage. Το nickname μένει στο localStorage.
+   RetroDude Games — shared/firebase-rank.js
+   Κοινός generic leaderboard module για όλα τα games.
+   Χρήση: αντιγράψε το αρχείο στο <game>/www/js/firebase-rank.js
+   (ή τρέξε ./sync-shared.sh) και στο config.js του game όρισε:
+
+     const FIREBASE_CONFIG = { ... };        // του project retrodude-games
+     const GAME_ID = 'pendulum-hop';          // node: games/<GAME_ID>/scores
+
+   API: Rank.init(), Rank.submit(name, score, extra?), Rank.top(n),
+        Rank.getNick(), Rank.setNick(n), Rank.available()
+   Αν λείπει το firebase SDK ή τα keys → αυτόματο localStorage fallback.
    ============================================================ */
 window.Rank = (function () {
-  const C = CONFIG;
-  const KEY = "ph_top10";
-  const NICK = "ph_nick";
   let db = null;
+  let gameId = (typeof CONFIG !== "undefined" && CONFIG.GAME_ID) || "default";
+  let fbCfg = (typeof CONFIG !== "undefined" && CONFIG.FIREBASE) ||
+              (typeof FIREBASE_CONFIG !== "undefined" ? FIREBASE_CONFIG : null);
+  const localKey = "rdg_top10_" + gameId;
+  const nickKey = "rdg_nick";
 
   function available() {
-    return typeof firebase !== "undefined" && !!C.FIREBASE.apiKey && !!C.FIREBASE.databaseURL;
+    return typeof firebase !== "undefined" && !!(fbCfg && fbCfg.apiKey && fbCfg.databaseURL);
   }
-
   function init() {
     if (!available()) return;
     try {
-      if (!firebase.apps.length) firebase.initializeApp(C.FIREBASE);
+      if (!firebase.apps.length) firebase.initializeApp(fbCfg);
       db = firebase.database();
     } catch (e) { db = null; }
   }
+  function node() { return "games/" + gameId + "/scores"; }
 
-  function getNick() { try { return localStorage.getItem(NICK) || ""; } catch (e) { return ""; } }
-  function setNick(n) { try { localStorage.setItem(NICK, String(n).slice(0, 12)); } catch (e) {} }
+  function getNick() { try { return localStorage.getItem(nickKey) || ""; } catch (e) { return ""; } }
+  function setNick(n) { try { localStorage.setItem(nickKey, String(n).slice(0, 12)); } catch (e) {} }
 
-  // ---------- local fallback ----------
   function localList() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+    try { return JSON.parse(localStorage.getItem(localKey)) || []; } catch (e) { return []; }
   }
-  function localSubmit(name, score, meters) {
+  function localSubmit(entry) {
     try {
       const l = localList();
-      l.push({ name: name, score: score | 0, meters: meters | 0, ts: Date.now() });
+      l.push(entry);
       l.sort(function (a, b) { return b.score - a.score; });
-      localStorage.setItem(KEY, JSON.stringify(l.slice(0, 10)));
+      localStorage.setItem(localKey, JSON.stringify(l.slice(0, 10)));
     } catch (e) {}
   }
 
-  // ---------- public API ----------
-  async function submit(name, score, meters) {
+  async function submit(name, score, extra) {
     name = (name || "PLAYER").slice(0, 12) || "PLAYER";
-    localSubmit(name, score, meters); // πάντα τοπικά
+    const entry = Object.assign({ name: name, score: score | 0, ts: Date.now() }, extra || {});
+    localSubmit(entry);
     if (!db) return;
     try {
-      await db.ref("scores").push({
-        name: name,
-        score: score | 0,
-        meters: meters | 0,
+      await db.ref(node()).push(Object.assign({}, entry, {
         ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      }));
     } catch (e) { /* offline → μόνο τοπικό */ }
   }
 
   async function top(n) {
     if (db) {
       try {
-        const snap = await db.ref("scores").orderByChild("score").limitToLast(n).once("value");
+        const snap = await db.ref(node()).orderByChild("score").limitToLast(n).once("value");
         const arr = [];
         snap.forEach(function (ch) { arr.push(ch.val()); });
         arr.sort(function (a, b) { return b.score - a.score; });
         if (arr.length) return arr.slice(0, n);
-      } catch (e) { /* πέφτουμε στο τοπικό */ }
+      } catch (e) { /* fallback τοπικό */ }
     }
     return localList().slice(0, n);
   }

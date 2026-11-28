@@ -24,15 +24,17 @@ window.CONFIG = {
   CAM_ANCHOR: 0.40,       // σε ποιο κλάσμα του ύψους κάθεται ο παίκτης στην κάμερα
   COMBO_WINDOW: 3.0,      // χρόνος (s) για να κρατηθεί το combo μετά από δακτύλιο
 
-  // ---- Firebase (Realtime Database) — συμπλήρωσέ τα από το Firebase console.
-  // Αν μείνουν κενά, το leaderboard δουλεύει τοπικά (localStorage Top 10).
+  // ---- Firebase (project retrodude-games, web app retrodude-games-web) ----
+  // Τα web keys είναι δημόσια από σχεδιασμό — η προστασία είναι στα RTDB rules.
+  // Το leaderboard γράφει στο node: games/<GAME_ID>/scores
+  GAME_ID: "pendulum-hop",
   FIREBASE: {
-    apiKey: "AIzaSyDd6a0yJ-qhM4k4FA0B39T3mPCxTgMbRVE",
-    authDomain: "pendulum-hop-2674531727.firebaseapp.com",
-    databaseURL: "https://pendulum-hop-2674531727-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "pendulum-hop-2674531727",
-    storageBucket: "pendulum-hop-2674531727.firebasestorage.app",
-    appId: "1:851113144305:web:887834fa2ad2b641c7de50"
+    apiKey: "AIzaSyA8bzihS8lLrt-yB8kilb9Ibdm71yrVCIg",
+    authDomain: "retrodude-games.firebaseapp.com",
+    databaseURL: "https://retrodude-games-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "retrodude-games",
+    storageBucket: "retrodude-games.firebasestorage.app",
+    appId: "1:362610082498:web:ed1254ad7df4e9aa06715b"
   },
 
   // ---- Ζώνες ύψους (χρώματα RGB arrays για εύκολο lerp ανάμεσά τους) ----

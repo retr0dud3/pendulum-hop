@@ -129,7 +129,7 @@
     }
     if (!G.submitted) {
       G.submitted = true;
-      Rank.submit(G.nick || "PLAYER", G.score, m).then(function () { return Rank.top(10); })
+      Rank.submit(G.nick || "PLAYER", G.score, { meters: m }).then(function () { return Rank.top(10); })
         .then(function (l) { G.overLB = l; })
         .catch(function () { G.overLB = []; });
     }

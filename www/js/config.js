@@ -27,12 +27,12 @@ window.CONFIG = {
   // ---- Firebase (Realtime Database) — συμπλήρωσέ τα από το Firebase console.
   // Αν μείνουν κενά, το leaderboard δουλεύει τοπικά (localStorage Top 10).
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",
-    databaseURL: "",
-    projectId: "",
-    storageBucket: "",
-    appId: ""
+    apiKey: "AIzaSyDd6a0yJ-qhM4k4FA0B39T3mPCxTgMbRVE",
+    authDomain: "pendulum-hop-2674531727.firebaseapp.com",
+    databaseURL: "https://pendulum-hop-2674531727-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "pendulum-hop-2674531727",
+    storageBucket: "pendulum-hop-2674531727.firebasestorage.app",
+    appId: "1:851113144305:web:887834fa2ad2b641c7de50"
   },
 
   // ---- Ζώνες ύψους (χρώματα RGB arrays για εύκολο lerp ανάμεσά τους) ----
